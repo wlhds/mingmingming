@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>手势圣诞树</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='90' font-size='90'>🎄</text></svg>">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{overflow:hidden;background:#000;font-family:system-ui,sans-serif}
@@ -33,15 +34,40 @@ canvas{display:block}
   <button id="closeLetter">关闭</button>
 </div>
 <script>
-// =====================【在这里改颜色！！】=====================
+// =====================【三套主题：紫色 / 绿色 / 粉色】=====================
+const THEME_LIST = [
+  // 主题1：紫色
+  {
+    treeColor: "#6b21a8",
+    ornamentColor1: "#c084fc",
+    ornamentColor2: "#a855f7",
+    ornamentColor3: "#e9d5ff",
+    starColor: "#ddd6fe",
+    ribbonColor: "#a855f7",
+    bgColor: "#05000a"
+  },
+  // 主题2：绿色
+  {
+    treeColor: "#166534",
+    ornamentColor1: "#4ade80",
+    ornamentColor2: "#22c55e",
+    ornamentColor3: "#bbf7d0",
+    starColor: "#dcfce7",
+    ribbonColor: "#22c55e",
+    bgColor: "#000702"
+  },
+  // 主题3：粉色
+  {
+    treeColor: "#be185d",
+    ornamentColor1: "#f9a8d4",
+    ornamentColor2: "#ec4899",
+    ornamentColor3: "#fce7f3",
+    starColor: "#fdf2f8",
+    ribbonColor: "#ec4899",
+    bgColor: "#0a0004"
+  }
+]
 const CONFIG = {
-  treeColor: "#208030",       // 圣诞树主体绿色，你可以改成 #176b26 / #34a853
-  ornamentColor1: "#ff3344",  // 装饰球1颜色
-  ornamentColor2: "#ffdd22",  // 装饰球2颜色
-  ornamentColor3: "#44aaff",  // 装饰球3颜色
-  starColor: "#ffdd22",      // 顶部星星颜色
-  ribbonColor: "#ff4466",     // 彩带颜色
-  bgColor: "#020208",
   gestures: {
     areaBig: 0.12,
     areaSmall: 0.04,
@@ -79,8 +105,9 @@ function resize(){
 }
 window.addEventListener('resize',resize);
 resize();
-// 生成圣诞树
+// 根据当前主题生成圣诞树
 function genTree(){
+  const theme = THEME_LIST[themeIdx];
   tree = []; ornaments = []; ribbonList = [];
   const layers = 7;
   for(let ly=0;ly<layers;ly++){
@@ -101,7 +128,7 @@ function genTree(){
       const x = W/2 + Math.cos(ang)*r2;
       const z = Math.sin(ang)*r2*0.4;
       ornaments.push({x,y,z,
-        color:[CONFIG.ornamentColor1,CONFIG.ornamentColor2,CONFIG.ornamentColor3][i%3],
+        color:[theme.ornamentColor1,theme.ornamentColor2,theme.ornamentColor3][i%3],
         size:4+Math.random()*3
       })
     }
@@ -156,7 +183,8 @@ function gestureLogic(dt){
       }
       if(Math.abs(dy)>0.04){
         lastGestureTime = now;
-        themeIdx = (themeIdx+1)%3;
+        themeIdx = (themeIdx+1)%THEME_LIST.length;
+        genTree(); // 切换主题，重新生成树
       }
     }
     if(handArea>CONFIG.gestures.areaSmall && handArea < CONFIG.gestures.areaBig && now-handStableStart>CONFIG.gestures.holdTime){
@@ -173,7 +201,8 @@ function gestureLogic(dt){
 }
 // 渲染
 function render(){
-  ctx.fillStyle = CONFIG.bgColor;
+  const theme = THEME_LIST[themeIdx];
+  ctx.fillStyle = theme.bgColor;
   ctx.fillRect(0,0,W,H);
   gestureLogic(16);
   if(mode==="scatter"){
@@ -187,7 +216,7 @@ function render(){
       tx = W/2 + Math.cos(scatterAngle+p.z)*r;
       ty = H/2 + Math.sin(scatterAngle+p.z)*r;
     }
-    ctx.fillStyle = CONFIG.treeColor;
+    ctx.fillStyle = theme.treeColor;
     ctx.beginPath();
     ctx.arc(tx,ty,2.2,0,Math.PI*2);
     ctx.fill();
@@ -211,34 +240,7 @@ function render(){
     sx = W/2 + Math.cos(scatterAngle)*140;
     sy = H/2 + Math.sin(scatterAngle)*140;
   }
-  drawStar(sx,sy,star.size,CONFIG.starColor);
+  drawStar(sx,sy,star.size,theme.starColor);
   // 彩带
   ribbonList.forEach(rb=>{
-    ctx.strokeStyle = CONFIG.ribbonColor;
-    ctx.lineWidth=2;
-    ctx.beginPath();
-    for(let i=0;i<30;i++){
-      const ax = W/2 + Math.sin(i*0.3+rb.off+scatterAngle*0.5)*35;
-      const ay = rb.y + i*0.8;
-      if(i===0) ctx.moveTo(ax,ay);
-      else ctx.lineTo(ax,ay);
-    }
-    ctx.stroke();
-  })
-  requestAnimationFrame(render);
-}
-function drawStar(x,y,sz,color){
-  ctx.fillStyle=color;
-  ctx.beginPath();
-  for(let i=0;i<10;i++){
-    const ang = Math.PI/5*i - Math.PI/2;
-    const r = i%2===0 ? sz : sz*0.45;
-    const px = x + Math.cos(ang)*r;
-    const py = y + Math.sin(ang)*r;
-    i===0 ? ctx.moveTo(px,py) : ctx.lineTo(px,py);
-  }
-  ctx.closePath();
-  ctx.fill();
-}
-// UI事件
-document.ge
+    ctx.strokeStyle = the
